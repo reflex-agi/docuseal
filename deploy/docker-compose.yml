@@ -1,0 +1,28 @@
+services:
+  app:
+    image: ${DOCUSEAL_IMAGE:?DOCUSEAL_IMAGE must be set to a pinned SHA tag}
+    container_name: docuseal-app
+    restart: unless-stopped
+    volumes:
+      - ./docuseal:/data/docuseal
+    env_file:
+      - path: ./smtp.env
+        required: false
+    environment:
+      - FORCE_SSL=sign.withreflex.app
+      - HOST=sign.withreflex.app
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    container_name: docuseal-caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/data:/data
+      - ./caddy/config:/config
