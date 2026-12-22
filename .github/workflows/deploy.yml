@@ -75,6 +75,7 @@ jobs:
       - name: Deploy via az vm run-command
         env:
           IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           COMPOSE_B64="$(base64 -w0 deploy/docker-compose.yml)"
@@ -87,6 +88,7 @@ jobs:
           #!/usr/bin/env bash
           set -u
           mkdir -p /opt/docuseal/.staged /opt/docuseal/scripts
+          echo '__GHCR_TOKEN__' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin >/dev/null 2>&1 || true
           echo '__COMPOSE_B64__' | base64 -d > /opt/docuseal/.staged/docker-compose.yml
           echo '__CADDY_B64__' | base64 -d > /opt/docuseal/.staged/Caddyfile
           echo '__BACKUP_B64__' | base64 -d > /opt/docuseal/scripts/backup.sh
@@ -96,10 +98,12 @@ jobs:
 
           /opt/docuseal/scripts/deploy.sh '__IMAGE_REF__' '__HEALTHCHECK_PATH__'
           RC=$?
+          docker logout ghcr.io >/dev/null 2>&1 || true
           echo "DEPLOY_EXIT_CODE=${RC}"
           exit "${RC}"
           EOF
 
+          sed -i "s|__GHCR_TOKEN__|${GHCR_TOKEN}|g" /tmp/remote-deploy.sh
           sed -i "s|__COMPOSE_B64__|${COMPOSE_B64}|g" /tmp/remote-deploy.sh
           sed -i "s|__CADDY_B64__|${CADDY_B64}|g" /tmp/remote-deploy.sh
           sed -i "s|__BACKUP_B64__|${BACKUP_B64}|g" /tmp/remote-deploy.sh
