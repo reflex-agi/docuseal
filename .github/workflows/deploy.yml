@@ -84,21 +84,21 @@ jobs:
           DEPLOY_B64="$(base64 -w0 deploy/deploy.sh)"
 
           cat <<'EOF' > /tmp/remote-deploy.sh
-#!/usr/bin/env bash
-set -u
-mkdir -p /opt/docuseal/.staged /opt/docuseal/scripts
-echo '__COMPOSE_B64__' | base64 -d > /opt/docuseal/.staged/docker-compose.yml
-echo '__CADDY_B64__' | base64 -d > /opt/docuseal/.staged/Caddyfile
-echo '__BACKUP_B64__' | base64 -d > /opt/docuseal/scripts/backup.sh
-echo '__RESTORE_B64__' | base64 -d > /opt/docuseal/scripts/restore.sh
-echo '__DEPLOY_B64__' | base64 -d > /opt/docuseal/scripts/deploy.sh
-chmod 755 /opt/docuseal/scripts/backup.sh /opt/docuseal/scripts/restore.sh /opt/docuseal/scripts/deploy.sh
+          #!/usr/bin/env bash
+          set -u
+          mkdir -p /opt/docuseal/.staged /opt/docuseal/scripts
+          echo '__COMPOSE_B64__' | base64 -d > /opt/docuseal/.staged/docker-compose.yml
+          echo '__CADDY_B64__' | base64 -d > /opt/docuseal/.staged/Caddyfile
+          echo '__BACKUP_B64__' | base64 -d > /opt/docuseal/scripts/backup.sh
+          echo '__RESTORE_B64__' | base64 -d > /opt/docuseal/scripts/restore.sh
+          echo '__DEPLOY_B64__' | base64 -d > /opt/docuseal/scripts/deploy.sh
+          chmod 755 /opt/docuseal/scripts/backup.sh /opt/docuseal/scripts/restore.sh /opt/docuseal/scripts/deploy.sh
 
-/opt/docuseal/scripts/deploy.sh '__IMAGE_REF__' '__HEALTHCHECK_PATH__'
-RC=$?
-echo "DEPLOY_EXIT_CODE=${RC}"
-exit "${RC}"
-EOF
+          /opt/docuseal/scripts/deploy.sh '__IMAGE_REF__' '__HEALTHCHECK_PATH__'
+          RC=$?
+          echo "DEPLOY_EXIT_CODE=${RC}"
+          exit "${RC}"
+          EOF
 
           sed -i "s|__COMPOSE_B64__|${COMPOSE_B64}|g" /tmp/remote-deploy.sh
           sed -i "s|__CADDY_B64__|${CADDY_B64}|g" /tmp/remote-deploy.sh
